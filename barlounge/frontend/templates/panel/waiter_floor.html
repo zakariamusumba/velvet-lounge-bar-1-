@@ -1,0 +1,5 @@
+{% extends "panel/base.html" %}{% from "_m.html" import pill %}{% block head %}<meta http-equiv="refresh" content="30">{% endblock %}{% block title %}Floor{% endblock %}
+{% block content %}<header><h1>Floor</h1><span class="date">Refreshes every 30 seconds</span></header>
+{% for z in zones %}<section class="zone"><h2>{{ z }}</h2><div class="floor">{% for r in rows if r.t.zone == z %}
+<a class="tbtn {{ 'busy' if r.order else ('held' if r.res) }}" href="{{ url_for('waiter.table', tid=r.t.id) }}"><b>{{ r.t.label }}</b><small>Seats {{ r.t.seats }}</small>
+{% if r.order %}<small>{{ r.order.status|label }}{% if r.order.bill_requested %} · bill asked{% endif %}</small><small>{{ r.order.total|kes }}</small>{% elif r.res %}<small>Reserved {{ r.res.start_time }} · {{ r.res.guest_name }}</small>{% else %}<small>Free</small>{% endif %}</a>{% endfor %}</div></section>{% endfor %}{% endblock %}

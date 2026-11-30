@@ -1,0 +1,5 @@
+{% extends "panel/base.html" %}{% from "_m.html" import pill, csrf %}{% block head %}<meta http-equiv="refresh" content="30">{% endblock %}{% block title %}Pickups{% endblock %}
+{% block content %}<header><h1>Pickups</h1><span class="date">Refreshes every 30 seconds</span></header>
+<div class="plate flush"><table class="tbl"><thead><tr><th>Order</th><th>Customer</th><th class="r">Total</th><th class="r">Paid</th><th>Status</th><th></th></tr></thead><tbody>
+{% for o in rows %}<tr><td><b>{{ o.code }}</b></td><td>{{ o.guest_name }}<small>{{ o.phone|phone }}</small></td><td class="r">{{ o.total|kes }}</td><td class="r">{{ paid[o.id]|kes }}</td><td>{{ pill(o.status) }}</td>
+<td>{% if o.status == 'ready' %}{% if paid[o.id] >= o.total %}<form method="post" action="{{ url_for('reception.collected', oid=o.id) }}">{{ csrf() }}<button class="btn btn-sm btn-brass">Hand over</button></form>{% else %}<span class="muted">Balance with cashier first</span>{% endif %}{% endif %}</td></tr>{% else %}<tr><td colspan="6" class="empty">No pickup orders waiting.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

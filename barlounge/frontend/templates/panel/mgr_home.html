@@ -1,0 +1,8 @@
+{% extends "panel/base.html" %}{% block title %}Today{% endblock %}
+{% block content %}<header><h1>Today</h1><span class="date">Africa/Nairobi</span></header>
+<div class="kpis"><div class="kpi"><span>Takings today</span><strong class="num">{{ k.takings|kes }}</strong></div><div class="kpi"><span>Orders today</span><strong>{{ k.orders }}</strong></div><div class="kpi"><span>Open orders now</span><strong>{{ k.open }}</strong></div>
+<div class="kpi"><span>Arrivals today</span><strong>{{ k.arrivals }}</strong></div><div class="kpi {{ 'warn' if k.low }}"><span>Low stock items</span><strong>{{ k.low }}</strong></div>
+<div class="kpi {{ 'warn' if k.complaints }}"><span>Open feedback</span><strong>{{ k.complaints }}</strong><a href="{{ url_for('manager.complaints') }}">Respond</a></div>
+<div class="kpi {{ 'warn' if k.refunds }}"><span>Refunds owed</span><strong>{{ k.refunds }}</strong><a href="{{ url_for('manager.payments') }}">Settle</a></div></div>
+<div class="grid2"><section class="plate flush"><h2 style="padding:1.2rem 1.3rem 0">Takings by method</h2><table class="tbl"><tbody>{% for p in pay %}<tr><td>{{ PAYMENT_METHODS[p.method] }}<small>{{ p.n }} payments</small></td><td class="r">{{ p.s|kes }}</td></tr>{% else %}<tr><td class="empty">No payments yet today.</td></tr>{% endfor %}</tbody></table></section>
+<section class="plate flush"><h2 style="padding:1.2rem 1.3rem 0">Running low</h2><table class="tbl"><tbody>{% for s in low %}<tr><td>{{ s.name }}</td><td class="r">{{ s.qty|qty }} {{ s.unit }} left <small>reorder at {{ s.reorder_level|qty }}</small></td></tr>{% else %}<tr><td class="empty">Everything is above its reorder level.</td></tr>{% endfor %}</tbody></table></section></div>{% endblock %}

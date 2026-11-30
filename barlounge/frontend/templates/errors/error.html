@@ -1,0 +1,4 @@
+{% extends "public/base.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block content %}<div class="wrap error-page"><h1>{{ code }}</h1><p style="font-size:1.2rem">{{ msg }}</p>
+<p><a class="btn btn-brass" href="{{ url_for('public.home') }}">Back to the home page</a></p></div>{% endblock %}

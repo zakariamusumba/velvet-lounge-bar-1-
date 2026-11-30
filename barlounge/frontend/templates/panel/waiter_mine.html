@@ -1,0 +1,3 @@
+{% extends "panel/base.html" %}{% from "_m.html" import pill %}{% block title %}My orders{% endblock %}
+{% block content %}<header><h1>My orders today</h1></header>
+<div class="plate flush"><table class="tbl"><thead><tr><th>Order</th><th>Table</th><th class="r">Total</th><th>Status</th></tr></thead><tbody>{% for o in rows %}<tr><td>{{ o.code }}<small>{{ o.created_at }} UTC</small></td><td>{{ o.tl or '' }}</td><td class="r">{{ o.total|kes }}</td><td>{{ pill(o.status) }}</td></tr>{% else %}<tr><td colspan="4" class="empty">No orders yet today.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

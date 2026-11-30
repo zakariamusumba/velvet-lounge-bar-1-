@@ -1,0 +1,6 @@
+{% extends "panel/base.html" %}{% from "_m.html" import pill %}{% block title %}Menu{% endblock %}
+{% block content %}<header><h1>Menu and prices</h1><a class="btn btn-brass" href="{{ url_for('manager.menu_edit', mid=0) }}">Add item</a></header>
+<div class="plate flush"><table class="tbl"><thead><tr><th></th><th>Item</th><th>Station</th><th class="r">Price</th><th>Stock link</th><th>Status</th><th></th></tr></thead><tbody>
+{% for m in rows %}<tr><td style="width:3.5rem"><img src="{{ url_for('static', filename='img/menu/' ~ m.image) }}" alt="" style="width:3rem;height:3rem;object-fit:cover"></td><td>{{ m.name }}<small>{{ m.category }}</small></td><td>{{ m.station|capitalize }}</td><td class="r">{{ m.price|kes }}</td>
+<td>{{ m.stock_name or 'None' }}{% if m.stock_name %}<small>{{ m.stock_per_sale|qty }} per sale · {{ m.qty|qty }} left</small>{% endif %}</td><td>{{ 'On menu' if m.available else 'Hidden' }}{% if m.featured %}<small>Featured</small>{% endif %}</td>
+<td><a class="btn btn-sm btn-line" href="{{ url_for('manager.menu_edit', mid=m.id) }}">Edit</a></td></tr>{% endfor %}</tbody></table></div>{% endblock %}

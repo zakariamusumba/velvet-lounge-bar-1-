@@ -1,0 +1,32 @@
+{% extends "public/base.html" %}
+{% from "_m.html" import csrf, pill %}
+{% block title %}Payment{% endblock %}
+{% block head %}{% if p.status == 'pending' %}<meta http-equiv="refresh" content="6">{% endif %}{% endblock %}
+{% block hero %}<div class="page-head"><div class="wrap"><h1>Payment</h1><p>{{ p.amount|kes }} to {{ BIZ.name }}</p></div></div>{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap" style="max-width:640px">
+<div class="panel-card">
+  <p>{{ pill(p.status) }}</p>
+  {% if p.status == 'success' %}
+    <h2>Payment received</h2><p>Thank you. Your reference is <span class="code">{{ p.reference }}</span>.</p><a class="btn btn-brass" href="{{ target }}">Continue</a>
+  {% elif p.status == 'pending' %}
+    {% if p.method == 'mpesa_stk' %}
+      <h2>Check your phone</h2><p>We sent an M-Pesa prompt to <b>{{ p.phone|phone }}</b>. Enter your PIN to pay {{ p.amount|kes }}. This page updates by itself.</p>
+    {% else %}
+      <h2>Card payment</h2><p>Complete the payment on the secure card page. If you closed it, press Try again.</p>
+    {% endif %}
+    <div class="actions"><form method="post" action="{{ url_for('payments.check', pid=p.id) }}">{{ csrf() }}<button class="btn btn-line">I've paid, check now</button></form>
+    <form method="post" action="{{ url_for('payments.retry', pid=p.id) }}">{{ csrf() }}<button class="btn btn-line">Try again</button></form></div>
+    <p class="muted" style="font-size:.85rem;margin-top:1rem">Unpaid bookings and orders are released after 30 minutes.</p>
+  {% else %}
+    <h2>Payment didn't go through</h2><p>No money was taken. You can try again, or choose a different method from your order page.</p>
+    <form method="post" action="{{ url_for('payments.retry', pid=p.id) }}">{{ csrf() }}<button class="btn btn-brass">Try again</button></form>
+  {% endif %}
+</div>
+{% if simulate and p.status == 'pending' %}
+<div class="panel-card" style="border-color:var(--amber)"><h3>Test mode</h3><p class="muted">Live payment keys aren't connected, so no real money moves. Use these buttons to play the customer's part.</p>
+  <div class="actions"><form method="post" action="{{ url_for('payments.simulate', pid=p.id) }}">{{ csrf() }}<input type="hidden" name="result" value="ok"><button class="btn btn-brass">Simulate: customer paid</button></form>
+  <form method="post" action="{{ url_for('payments.simulate', pid=p.id) }}">{{ csrf() }}<input type="hidden" name="result" value="fail"><button class="btn btn-line">Simulate: customer cancelled</button></form></div></div>
+{% endif %}
+</div></section>
+{% endblock %}

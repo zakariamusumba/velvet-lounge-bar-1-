@@ -1,0 +1,26 @@
+{% macro csrf() %}<input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro flashes() %}
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% if msgs %}<div class="flashes" role="status">{% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+  {% endwith %}
+{% endmacro %}
+
+{% macro field(name, label, value='', type='text', required=false, hint='', attrs='') %}
+<div class="field"><label for="f_{{ name }}">{{ label }}</label>
+  <input id="f_{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value if value is not none else '' }}" {{ 'required' if required }} {{ attrs|safe }}>
+  {% if hint %}<span class="hint">{{ hint }}</span>{% endif %}</div>
+{% endmacro %}
+
+{% macro select(name, label, options, value='', required=false) %}
+<div class="field"><label for="f_{{ name }}">{{ label }}</label>
+  <select id="f_{{ name }}" name="{{ name }}" {{ 'required' if required }}>
+    {% for v, t in options %}<option value="{{ v }}" {{ 'selected' if v|string == value|string }}>{{ t }}</option>{% endfor %}
+  </select></div>
+{% endmacro %}
+
+{% macro pill(s) %}<span class="pill pill-{{ s }}">{{ s|label }}</span>{% endmacro %}
+
+{% macro form_post(action, label, cls='btn btn-sm btn-dark', confirm=false) %}
+<form method="post" action="{{ action }}">{{ csrf() }}<button class="{{ cls }}">{{ label }}</button></form>
+{% endmacro %}

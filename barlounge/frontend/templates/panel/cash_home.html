@@ -1,0 +1,5 @@
+{% extends "panel/base.html" %}{% from "_m.html" import pill %}{% block head %}<meta http-equiv="refresh" content="20">{% endblock %}{% block title %}To settle{% endblock %}
+{% block content %}<header><h1>To settle</h1><span class="date">Bill requests first · refreshes every 20 seconds</span></header>
+<div class="plate flush"><table class="tbl"><thead><tr><th>Order</th><th>Where</th><th class="r">Total</th><th class="r">Balance</th><th>Status</th><th></th></tr></thead><tbody>
+{% for o in rows %}<tr><td><b>{{ o.code }}</b>{% if o.bill_requested %} <span class="pill pill-pending">Bill asked</span>{% endif %}<small>{{ o.guest_name }} · {{ o.placed_via }}</small></td><td>{{ ('Table ' ~ o.tl) if o.tl else o.otype|label }}</td><td class="r">{{ o.total|kes }}</td><td class="r"><b>{{ (o.total - o.paid)|kes }}</b></td><td>{{ pill(o.status) }}</td><td><a class="btn btn-sm btn-brass" href="{{ url_for('cashier.order', oid=o.id) }}">Take payment</a></td></tr>
+{% else %}<tr><td colspan="6" class="empty">Nothing waiting to be paid.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

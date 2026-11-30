@@ -1,0 +1,12 @@
+{% extends "panel/base.html" %}{% block head %}<meta http-equiv="refresh" content="15">{% endblock %}{% block title %}{{ title }}{% endblock %}
+{% from "_m.html" import csrf %}
+{% block content %}<header><h1>{{ title }}</h1><span class="date">Refreshes every 15 seconds</span></header>
+<div class="tickets">{% for code, rows in grouped.items() %}{% set f = rows[0] %}
+<article class="ticket"><header><b>{{ f.tl and ('Table ' ~ f.tl) or f.otype|label }}</b><span class="meta">{{ code }} · {{ f.created_at[11:16] }} UTC</span></header>
+<ul>{% for i in rows %}<li><span class="q">{{ i.qty }}×</span><span>{{ i.name }}</span>
+{% if i.status == 'new' %}<form method="post" action="{{ url_for(station ~ '.move', iid=i.id, status='preparing') }}">{{ csrf() }}<button class="btn btn-sm btn-dark">Start</button></form>
+{% elif i.status == 'preparing' %}<form method="post" action="{{ url_for(station ~ '.move', iid=i.id, status='ready') }}">{{ csrf() }}<button class="btn btn-sm btn-brass">Ready</button></form>
+{% else %}<span class="pill pill-ready">Ready</span>{% endif %}</li>{% endfor %}</ul>
+{% if f.notes %}<div class="note">{{ f.notes }}</div>{% endif %}</article>{% else %}<div class="plate empty">Nothing waiting. Quiet for now.</div>{% endfor %}</div>
+<section class="plate" style="margin-top:2rem"><h2>Mark an item sold out</h2><p class="muted">Hides it from the menu and the waiters' order screen until you switch it back on.</p>
+{% for m in menu %}<form class="chip-off" method="post" action="{{ url_for(station ~ '.toggle', mid=m.id) }}">{{ csrf() }}<button class="btn btn-sm btn-line {{ '' if m.available else 'off' }}">{{ m.name }}</button></form>{% endfor %}</section>{% endblock %}

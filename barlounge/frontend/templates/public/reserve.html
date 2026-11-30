@@ -1,0 +1,51 @@
+{% extends "public/base.html" %}
+{% from "_m.html" import csrf, field %}
+{% block title %}Reservations{% endblock %}
+{% block hero %}<div class="page-head"><div class="wrap"><h1>Reserve</h1><p>From anywhere in Kenya. A deposit holds your booking for 30 minutes while you pay, then it's confirmed.</p></div></div>{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap" style="max-width:860px">
+<nav class="tabs" aria-label="Booking type"><a href="{{ url_for('public.reserve') }}" {% if kind == 'table' %}aria-current="page"{% endif %}>A table</a><a href="{{ url_for('public.reserve', kind='room') }}" {% if kind == 'room' %}aria-current="page"{% endif %}>A room</a></nav>
+<form class="panel-card" method="get" action="{{ url_for('public.reserve') }}"><input type="hidden" name="kind" value="{{ kind }}">
+  <div class="row">
+  {% if kind == 'table' %}
+    {{ field('date', 'Date', day, 'date', true, '', 'min="' ~ today ~ '"') }}
+    <div class="field"><label for="time">Time</label><select id="time" name="time">{% for s in slots %}<option {{ 'selected' if s == time }}>{{ s }}</option>{% endfor %}</select></div>
+  {% else %}
+    {{ field('start', 'Check-in', start, 'date', true, '', 'min="' ~ today ~ '"') }}
+    {{ field('end', 'Check-out', end, 'date', true, '', 'min="' ~ today ~ '"') }}
+  {% endif %}
+    {{ field('guests', 'Guests', guests, 'number', true, '', 'min="1" max="20"') }}
+  </div><button class="btn btn-brass">{{ 'Find tables' if kind == 'table' else 'Find rooms' }}</button>
+</form>
+
+{% if results is not none %}
+  {% if not results %}<div class="panel-card"><h3>Nothing free for those details</h3><p class="muted">Try another {{ 'time or date' if kind == 'table' else 'set of dates' }}, or message us on WhatsApp and we'll find a way.</p><a class="btn btn-wa" href="https://wa.me/{{ BIZ.phone_intl }}" target="_blank" rel="noopener">WhatsApp {{ BIZ.phone_display }}</a></div>
+  {% else %}
+  <form class="panel-card" method="post" action="{{ url_for('public.reserve_post') }}">{{ csrf() }}
+    <input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="guests" value="{{ guests }}">
+    {% if kind == 'table' %}<input type="hidden" name="date" value="{{ day }}"><input type="hidden" name="time" value="{{ time }}">{% else %}<input type="hidden" name="start" value="{{ start }}"><input type="hidden" name="end" value="{{ end }}">{% endif %}
+    <h3>{{ 'Choose a table' if kind == 'table' else 'Choose a room · ' ~ nights ~ (' night' if nights == 1 else ' nights') }}</h3>
+    <div class="pick">
+    {% for r in results %}<label><input type="radio" name="choice" value="{{ r.id }}" required>
+      {% if kind == 'table' %}<span><b>Table {{ r.label }} · {{ r.zone }}</b><small>Seats {{ r.seats }}</small></span><span class="amt">{{ (r.deposit|kes ~ ' deposit') if r.deposit else 'No deposit' }}</span>
+      {% else %}<span><b>{{ r.name }}</b><small>{{ r.tier }} · sleeps {{ r.capacity }} · {{ r.rate|kes }} per night</small></span><span class="amt">{{ (r.rate * nights)|kes }}<small style="display:block;color:var(--ivory-soft);font-weight:400">{{ deposit_pct }}% deposit</small></span>{% endif %}</label>{% endfor %}
+    </div>
+    {% if user %}
+    <fieldset><legend>Your details</legend><div class="row">
+      {{ field('name', 'Full name', user.name, 'text', true) }}
+      {{ field('phone', 'Phone (M-Pesa)', user.phone or '', 'tel', true, 'e.g. 0712 345 678') }}
+      {{ field('email', 'Email', user.email, 'email', true) }}
+      <div class="field"><label for="county">Travelling from</label><select id="county" name="county">{% for c in counties %}<option {{ 'selected' if c == 'Nairobi' }}>{{ c }}</option>{% endfor %}</select></div></div>
+      {{ field('notes', 'Occasion or requests', '', 'text', false, 'Birthday, quiet corner, late arrival') }}</fieldset>
+    <fieldset><legend>Pay the deposit with</legend><div class="pay-opts">
+      <label><input type="radio" name="pay" value="mpesa" checked><span><b>M-Pesa</b><small>A prompt goes to the phone number above.</small></span></label>
+      <label><input type="radio" name="pay" value="card"><span><b>Visa or Mastercard</b><small>Secure hosted card page.</small></span></label></div></fieldset>
+    <p class="muted" style="font-size:.88rem">Cancel 48 hours or more before arrival and the deposit is refunded. Inside 48 hours, or if you don't arrive, the deposit is kept. It is deducted from your bill when you dine or check out.</p>
+    <button class="btn btn-brass btn-block">Pay deposit and confirm</button>
+    {% else %}<p>Sign in to complete your booking. Your search is kept.</p>
+    <a class="btn btn-brass" href="{{ url_for('auth.login', next=request.full_path.rstrip('?')) }}">Sign in</a> <a class="btn btn-line" href="{{ url_for('auth.register') }}">Create an account</a>{% endif %}
+  </form>
+  {% endif %}
+{% endif %}
+</div></section>
+{% endblock %}

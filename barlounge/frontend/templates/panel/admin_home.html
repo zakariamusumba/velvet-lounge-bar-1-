@@ -1,0 +1,7 @@
+{% extends "panel/base.html" %}{% block title %}Overview{% endblock %}
+{% block content %}<header><h1>Administration</h1><span class="date">Access and security only</span></header>
+<div class="kpis"><div class="kpi"><span>Active staff</span><strong>{{ stats.staff }}</strong></div><div class="kpi"><span>Guest accounts</span><strong>{{ stats.guests }}</strong></div>
+<div class="kpi {{ 'warn' if stats.fails > 10 }}"><span>Failed sign-ins, 24h</span><strong>{{ stats.fails }}</strong></div>
+<div class="kpi {{ 'warn' if stats.denied }}"><span>Blocked access attempts, 7d</span><strong>{{ stats.denied }}</strong></div><div class="kpi"><span>Locked accounts</span><strong>{{ stats.locked }}</strong></div></div>
+<div class="grid2"><section class="plate"><h2>Configuration</h2><ul class="checks">{% for l, ok in checks %}<li>{{ l }}<span class="{{ 'yes' if ok else 'no' }}">{{ 'On' if ok else 'Not yet' }}</span></li>{% endfor %}</ul></section>
+<section class="plate flush"><h2 style="padding:1.2rem 1.3rem 0">Latest activity</h2><table class="tbl"><tbody>{% for a in recent %}<tr><td>{{ a.action }}<small>{{ a.email or 'visitor' }} · {{ a.created_at }}</small></td></tr>{% endfor %}</tbody></table></section></div>{% endblock %}

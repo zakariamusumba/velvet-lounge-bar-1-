@@ -1,0 +1,5 @@
+{% extends "panel/base.html" %}{% block title %}Security log{% endblock %}
+{% block content %}<header><h1>Security log</h1></header>
+<form class="filters" method="get"><div class="field"><label for="action">Event</label><select id="action" name="action"><option value="">All</option>{% for a in actions %}<option {{ 'selected' if a == act }}>{{ a }}</option>{% endfor %}</select></div><button class="btn btn-dark">Filter</button></form>
+<div class="plate flush"><table class="tbl"><thead><tr><th>When (UTC)</th><th>Event</th><th>User</th><th>Detail</th><th>IP</th></tr></thead><tbody>
+{% for a in rows %}<tr><td class="num">{{ a.created_at }}</td><td>{{ a.action }}</td><td>{{ a.email or '' }}</td><td>{{ a.detail }}</td><td>{{ a.ip }}</td></tr>{% else %}<tr><td colspan="5" class="empty">Nothing logged yet.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

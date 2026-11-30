@@ -1,0 +1,13 @@
+{% extends "panel/base.html" %}{% from "_m.html" import csrf, field, select %}{% block title %}Menu item{% endblock %}
+{% block content %}<header><h1>{{ m.name if m else 'New menu item' }}</h1></header>
+<form class="plate" method="post" style="max-width:720px">{{ csrf() }}
+<div class="row">{{ field('name', 'Name', m.name if m else '', 'text', true) }}{{ field('category', 'Category', m.category if m else '', 'text', true, 'e.g. Cocktails, Grill & plates') }}
+{{ field('price', 'Price (KES, VAT included)', m.price if m else '', 'number', true, '', 'min="1"') }}
+{{ select('station', 'Prepared at', [('bar','Bar'),('kitchen','Kitchen')], m.station if m else 'kitchen', true) }}</div>
+<div class="field"><label for="description">Description</label><textarea id="description" name="description" maxlength="400">{{ m.description if m else '' }}</textarea></div>
+<div class="row">{{ select('image', 'Photo (files in static/img/menu)', opts_plain(images), m.image if m else images[0], true) }}
+{{ select('stock_item', 'Deducts from stock item', opts(stock, 'id', '{name} ({unit})', ('', 'None')), m.stock_item_id if m else '') }}
+{{ field('per_sale', 'Stock used per sale', m.stock_per_sale if m else 1, 'number', false, 'A 30ml tot uses 0.04 of a 750ml bottle', 'step="any" min="0"') }}</div>
+<label class="check"><input type="checkbox" name="available" {{ 'checked' if (not m) or m.available }}> Show on the menu</label>
+<label class="check" style="margin:.6rem 0 1.2rem"><input type="checkbox" name="featured" {{ 'checked' if m and m.featured }}> Feature on the home page</label>
+<button class="btn btn-brass">Save</button> <a class="btn btn-line" href="{{ url_for('manager.menu') }}">Cancel</a></form>{% endblock %}

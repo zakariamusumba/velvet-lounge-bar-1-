@@ -1,0 +1,26 @@
+{% from "_m.html" import flashes, csrf %}
+<!doctype html>
+<html lang="en-KE"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{% block title %}{{ ROLES[user.role][0] }}{% endblock %} · Velvet staff</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/brand/favicon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@500;600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/panel.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="panel">
+  <aside class="side">
+    <a class="brand" href="{{ ROLE_HOME(user) }}" style="display:flex;gap:.7rem;align-items:center;text-decoration:none;color:inherit"><img src="{{ url_for('static', filename='img/brand/logo-mark.svg') }}" alt=""><span><b style="font:500 1.1rem var(--display)">Velvet</b></span></a>
+    <div class="role">{{ ROLES[user.role][0] }}<strong>{{ user.name }}</strong></div>
+    <nav aria-label="Panel">{% for ep, label in NAV.get(user.role, []) %}<a href="{{ url_for(ep) }}" {% if request.endpoint == ep %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+    <div class="foot">
+      {% if user.role != 'client' %}<form method="post" action="{{ url_for('account.clock') }}">{{ csrf() }}<button class="btn btn-sm btn-block">Clock in / out</button></form>{% endif %}
+      <a class="btn btn-sm" href="{{ url_for('account.password') }}">Change password</a>
+      <form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}<button class="btn btn-sm btn-block">Sign out</button></form>
+    </div>
+  </aside>
+  <div class="main">{{ flashes() }}{% block content %}{% endblock %}</div>
+</body></html>

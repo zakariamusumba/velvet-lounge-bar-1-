@@ -1,0 +1,15 @@
+{% extends "public/base.html" %}
+{% block title %}Rooms{% endblock %}
+{% block hero %}<div class="page-head"><div class="wrap"><h1>Rooms</h1><p>Rates are per night. A {{ pct }}% deposit secures the room; the balance is paid at check-out.</p></div></div>{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap rooms">
+{% for r in rooms %}
+<article class="room">
+  {% set ph = room_photo(r) %}{% if ph %}<div class="scene" style="background-image:url('{{ url_for('static', filename=ph) }}')" role="img" aria-label="{{ r.name }}"></div>{% else %}<div class="scene" style="background-image:url('{{ url_for('static', filename='img/backgrounds/' ~ r.backdrop) }}')"><img src="{{ url_for('static', filename='img/menu/' ~ r.amenity_image) }}" alt="Welcome amenity for the {{ r.name }}" loading="lazy"></div>{% endif %}
+  <div class="info"><h3>{{ r.name }}</h3><div class="tier">{{ r.tier }}</div><p>{{ r.description }}</p>
+    <div class="meta"><span>Sleeps {{ r.capacity }}</span><span>Breakfast included</span><span>Free parking</span></div>
+    <div class="price"><div><strong class="num">{{ r.rate|kes }}</strong><small>per night, VAT included</small></div><a class="btn btn-brass" href="{{ url_for('public.reserve', kind='room') }}">Check dates</a></div></div>
+</article>
+{% endfor %}
+</div></section>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "panel/base.html" %}{% block title %}Shift report{% endblock %}
+{% block content %}<header><h1>Shift report</h1><span class="date"><a href="{{ url_for('cashier.report', all=1) if mine else url_for('cashier.report') }}">{{ 'Show everyone' if mine else 'Show only mine' }}</a></span></header>
+<div class="kpis"><div class="kpi"><span>Total today</span><strong class="num">{{ total|kes }}</strong></div></div>
+<div class="plate flush"><table class="tbl"><thead><tr><th>Method</th><th class="r">Payments</th><th class="r">Amount</th></tr></thead><tbody>{% for r in rows %}<tr><td>{{ PAYMENT_METHODS[r.method] }}</td><td class="r">{{ r.n }}</td><td class="r">{{ r.s|kes }}</td></tr>{% else %}<tr><td colspan="3" class="empty">No payments recorded today.</td></tr>{% endfor %}</tbody></table></div>
+<p class="muted">Count the cash drawer against the Cash line before you hand over.</p>{% endblock %}

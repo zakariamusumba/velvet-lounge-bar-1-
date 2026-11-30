@@ -1,0 +1,26 @@
+{% extends "public/base.html" %}
+{% from "_m.html" import csrf %}
+{% block title %}Your order{% endblock %}
+{% block hero %}<div class="page-head"><div class="wrap"><h1>Your order</h1><p>Check it, then pay online or send it to us on WhatsApp.</p></div></div>{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap">
+{% if not lines %}<div class="panel-card"><p>Your order is empty.</p><a class="btn btn-brass" href="{{ url_for('public.menu') }}">Browse the menu</a></div>
+{% else %}
+<div class="two">
+<form class="panel-card" method="post" action="{{ url_for('public.cart_update') }}">{{ csrf() }}
+  <table class="lines"><thead><tr><th>Item</th><th>Qty</th><th class="right">Amount</th></tr></thead><tbody>
+  {% for l in lines %}<tr><td>{{ l.item.name }}<br><small class="muted">{{ l.item.price|kes }} each</small></td>
+    <td><input type="number" min="0" max="30" name="q_{{ l.item.id }}" value="{{ l.qty }}" aria-label="Quantity for {{ l.item.name }}"></td><td class="right num">{{ l.sum|kes }}</td></tr>{% endfor %}
+  <tr class="total-row"><td colspan="2">Subtotal</td><td class="right num">{{ total|kes }}</td></tr></tbody></table>
+  <p class="muted" style="font-size:.85rem">Set a quantity to 0 to remove an item. Delivery fee is added at checkout.</p>
+  <button class="btn btn-line">Update quantities</button>
+</form>
+<div class="panel-card"><h3>How would you like to order?</h3>
+  <a class="btn btn-brass btn-block" href="{{ url_for('public.checkout') }}">Pay online and place order</a>
+  <p class="or">or</p>
+  <a class="btn btn-wa btn-block" href="{{ wa }}" target="_blank" rel="noopener">Send this order on WhatsApp</a>
+  <p class="muted" style="font-size:.85rem;margin-top:1rem">WhatsApp opens a chat with {{ BIZ.phone_display }} with your order filled in. A team member confirms stock and sends a payment request.</p>
+</div></div>
+{% endif %}
+</div></section>
+{% endblock %}

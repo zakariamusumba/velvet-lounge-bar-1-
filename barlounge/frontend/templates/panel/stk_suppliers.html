@@ -1,0 +1,4 @@
+{% extends "panel/base.html" %}{% from "_m.html" import csrf, field %}{% block title %}Suppliers{% endblock %}
+{% block content %}<header><h1>Suppliers</h1></header>
+<div class="plate flush"><table class="tbl"><thead><tr><th>Name</th><th>Contact</th><th>Phone</th><th>Email</th></tr></thead><tbody>{% for s in rows %}<tr><td>{{ s.name }}</td><td>{{ s.contact or '' }}</td><td>{{ s.phone or '' }}</td><td>{{ s.email or '' }}</td></tr>{% endfor %}</tbody></table></div>
+<form class="plate" method="post" style="max-width:720px">{{ csrf() }}<h2>Add supplier</h2><div class="row">{{ field('name', 'Name', '', 'text', true) }}{{ field('contact', 'Contact person', '', 'text') }}{{ field('phone', 'Phone', '', 'tel') }}{{ field('email', 'Email', '', 'email') }}</div><button class="btn btn-brass">Add</button></form>{% endblock %}

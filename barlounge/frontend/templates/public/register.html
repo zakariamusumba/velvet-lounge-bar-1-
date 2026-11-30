@@ -1,0 +1,15 @@
+{% extends "public/base.html" %}
+{% from "_m.html" import csrf, field %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<div class="auth"><div class="side"><h2>Order and book in a few taps</h2><p style="color:var(--ivory-soft)">An account lets you track orders, manage reservations and see your receipts.</p></div>
+<div class="form"><h1 style="font-size:2.2rem">Create your account</h1>
+{% if google %}<a class="btn g-btn btn-block" href="{{ url_for('auth.google_start') }}">Sign up with Google</a><p class="or">or with your email</p>{% endif %}
+<form method="post">{{ csrf() }}
+  {{ field('name', 'Full name', '', 'text', true, '', 'autocomplete="name"') }}
+  {{ field('email', 'Email', '', 'email', true, '', 'autocomplete="email"') }}
+  {{ field('phone', 'Phone number', '', 'tel', true, 'Used for M-Pesa, e.g. 0712 345 678', 'autocomplete="tel"') }}
+  {{ field('password', 'Password', '', 'password', true, 'At least 10 characters with letters and numbers', 'autocomplete="new-password"') }}
+  <button class="btn btn-brass btn-block">Create account</button></form>
+<p style="margin-top:1.4rem" class="muted">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p></div></div>
+{% endblock %}

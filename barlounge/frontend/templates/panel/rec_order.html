@@ -1,0 +1,6 @@
+{% extends "panel/base.html" %}{% from "_m.html" import csrf, field, select %}{% from "_order_form.html" import take %}{% block title %}Phone order{% endblock %}
+{% block content %}<header><h1>Phone and WhatsApp order</h1><span class="date">Sends straight to the bar and kitchen</span></header>
+<form method="post">{{ csrf() }}<section class="plate"><div class="row">{{ field('name', 'Customer name', '', 'text', true) }}{{ field('phone', 'Phone', '', 'tel', true) }}
+{{ select('via', 'Came in by', [('whatsapp','WhatsApp'),('phone','Phone call')], 'whatsapp') }}{{ select('otype', 'Pickup or delivery', [('pickup','Pickup'),('delivery','Delivery')], 'pickup') }}
+{{ select('area', 'Delivery area', area_opts(areas), '') }}{{ field('address', 'Address / landmark', '', 'text') }}</div>{{ field('notes', 'Notes', '', 'text') }}</section>
+<section class="plate">{{ take(menu) }}</section><button class="btn btn-brass">Send order</button></form>{% endblock %}

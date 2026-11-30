@@ -1,0 +1,6 @@
+{% extends "panel/base.html" %}{% block title %}Stock levels{% endblock %}
+{% block content %}<header><h1>Stock levels</h1><div class="actions"><a class="btn btn-brass" href="{{ url_for('stockroom.receive') }}">Receive stock</a><a class="btn btn-line" href="{{ url_for('stockroom.item_new') }}">New item</a></div></header>
+<form class="filters" method="get"><div class="field"><label class="visually-hidden" for="q">Search</label><input id="q" type="search" name="q" value="{{ q }}" placeholder="Search items"></div><button class="btn btn-dark">Search</button></form>
+<div class="plate flush"><table class="tbl"><thead><tr><th>Item</th><th class="r">On hand</th><th>Level</th><th class="r">Reorder at</th><th>Supplier</th></tr></thead><tbody>
+{% for s in rows %}{% set pct = ((s.qty / (s.reorder_level * 3 or 1)) * 100)|round|int %}<tr><td>{{ s.name }}<small>{{ s.category }}</small></td><td class="r"><b>{{ s.qty|qty }}</b> {{ s.unit }}</td><td style="width:20%"><div class="bar {{ 'low' if s.qty <= s.reorder_level else 'ok' }}"><i style="width:{{ [pct, 100]|min }}%"></i></div></td><td class="r">{{ s.reorder_level|qty }}</td><td>{{ s.supplier or '' }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="muted">Stock value at cost: <b>{{ value|kes }}</b></p>{% endblock %}

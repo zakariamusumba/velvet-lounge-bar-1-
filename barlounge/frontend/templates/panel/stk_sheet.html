@@ -1,0 +1,5 @@
+{% extends "panel/base.html" %}{% block title %}Daily sheet{% endblock %}
+{% block content %}<header><h1>Daily stock sheet</h1><span class="date">{{ day }}</span></header>
+<div class="plate flush"><table class="tbl"><thead><tr><th>Item</th><th class="r">Opening</th><th class="r">Received</th><th class="r">Sold</th><th class="r">Issued / waste</th><th class="r">Count adj.</th><th class="r">Closing</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.item.name }}<small>{{ r.item.unit }}</small></td><td class="r">{{ r.opening|qty }}</td><td class="r">{{ r.received|qty }}</td><td class="r">{{ r.sold|qty }}</td><td class="r">{{ r.issued|qty }}</td><td class="r">{{ r.adjust|qty }}</td><td class="r"><b>{{ r.closing|qty }}</b></td></tr>{% endfor %}</tbody></table></div>
+<p class="muted">Opening is worked back from today's movements. Do a closing count at the end of the day to confirm the shelf matches this sheet.</p>{% endblock %}

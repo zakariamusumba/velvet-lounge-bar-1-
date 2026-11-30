@@ -1,0 +1,10 @@
+{% extends "panel/base.html" %}{% from "_m.html" import csrf, field, select %}{% block title %}Staff member{% endblock %}
+{% block content %}<header><h1>{{ 'Edit ' ~ u.name if u else 'Add staff member' }}</h1></header>
+<form class="plate" method="post" style="max-width:560px">{{ csrf() }}
+{{ field('name', 'Full name', u.name if u else '', 'text', true) }}
+{% if not u %}{{ field('email', 'Email', '', 'email', true, 'Must be the Google address they will sign in with, if they use Google') }}{% else %}<p class="muted">{{ u.email }}</p>{% endif %}
+{{ field('phone', 'Phone', u.phone if u else '', 'tel') }}
+{{ select('role', 'Role', role_opts(roles), u.role if u else 'waiter', true) }}
+{% if u %}<label class="check" style="margin-bottom:1rem"><input type="checkbox" name="active" {{ 'checked' if u.active }}> Account active</label>{% endif %}
+<p class="muted" style="font-size:.88rem">Each role only ever reaches its own panel. Administrators manage access; they cannot open manager, cashier or stock screens.</p>
+<button class="btn btn-brass">{{ 'Save' if u else 'Create account' }}</button> <a class="btn btn-line" href="{{ url_for('admin.users') }}">Cancel</a></form>{% endblock %}

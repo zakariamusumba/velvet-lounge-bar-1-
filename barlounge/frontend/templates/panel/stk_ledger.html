@@ -1,0 +1,3 @@
+{% extends "panel/base.html" %}{% block title %}Ledger{% endblock %}
+{% block content %}<header><h1>Stock ledger</h1><span class="date">Last 200 movements</span></header>
+<div class="plate flush"><table class="tbl"><thead><tr><th>When (UTC)</th><th>Item</th><th>Type</th><th class="r">Qty</th><th>Reference</th><th>By</th></tr></thead><tbody>{% for m in rows %}<tr><td class="num">{{ m.created_at }}</td><td>{{ m.name }}</td><td>{{ m.kind }}</td><td class="r" style="color:{{ 'var(--leaf)' if m.qty > 0 else 'var(--coffee)' }}">{{ '%+g'|format(m.qty|round(4)) }} {{ m.unit }}</td><td>{{ m.ref or '' }}<small>{{ m.note or '' }}</small></td><td>{{ m.who or 'System' }}</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

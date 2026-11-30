@@ -1,0 +1,5 @@
+{% extends "panel/base.html" %}{% block title %}Count {{ c.id }}{% endblock %}
+{% block content %}<header><h1>Closing count #{{ c.id }}</h1><span class="date">{{ c.counted_at }} UTC</span></header>
+<div class="kpis"><div class="kpi {{ 'warn' if c.value_variance < 0 }}"><span>Value of variance</span><strong class="num">{{ c.value_variance|kes }}</strong></div></div>
+<div class="plate flush"><table class="tbl"><thead><tr><th>Item</th><th class="r">Expected</th><th class="r">Counted</th><th class="r">Difference</th></tr></thead><tbody>{% for l in lines %}{% set d = l.counted - l.expected %}<tr><td>{{ l.name }}</td><td class="r">{{ l.expected|qty }}</td><td class="r">{{ l.counted|qty }}</td><td class="r" style="{{ 'color:var(--coffee);font-weight:700' if d < -0.0001 else ('color:var(--leaf)' if d > 0.0001) }}">{{ '%+g'|format(d|round(4)) }} {{ l.unit }}</td></tr>{% endfor %}</tbody></table></div>
+<a class="btn btn-dark" href="{{ url_for('stockroom.levels') }}">Back to levels</a>{% endblock %}

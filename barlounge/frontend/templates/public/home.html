@@ -1,0 +1,71 @@
+{% extends "public/base.html" %}
+{% from "_m.html" import csrf %}
+{% block hero %}
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>Dinner, drinks and a bed for the night, in the green of <em>Karen</em>.</h1>
+    <p class="lede">Grill plates and cocktails from 11am, rooms for the weekend, and a terrace that stays lively until the small hours. Book from anywhere in Kenya and pay your deposit by M-Pesa or card.</p>
+    <div class="actions">
+      <a class="btn btn-brass" href="{{ url_for('public.reserve') }}">Reserve a table</a>
+      <a class="btn btn-line" href="{{ url_for('public.rooms') }}">See the rooms</a>
+      <a class="btn btn-wa" href="https://wa.me/{{ BIZ.phone_intl }}?text=Hello%20Velvet%2C%20I%27d%20like%20to%20order" target="_blank" rel="noopener">Order on WhatsApp</a>
+    </div>
+  </div>
+  <div class="prints" aria-hidden="true">
+    <figure class="print a"><img src="{{ url_for('static', filename='img/menu/johnnie-walker-black-bottle.webp') }}" alt=""><figcaption><span>Johnnie Walker Black</span></figcaption></figure>
+    <figure class="print b"><img src="{{ url_for('static', filename='img/menu/hennessy-bottle.webp') }}" alt=""><figcaption><span>Hennessy VS</span></figcaption></figure>
+    <figure class="print c"><img src="{{ url_for('static', filename='img/menu/tusker.webp') }}" alt=""><figcaption><span>Tusker, ice cold</span></figcaption></figure>
+  </div>
+</div></section>
+<section class="facts"><div class="wrap">
+  <div class="fact"><span>Today</span><strong>{{ open_text }}</strong></div>
+  <div class="fact"><span>Where</span><strong>{{ BIZ.area }}</strong></div>
+  <div class="fact"><span>Call or WhatsApp</span><strong><a href="tel:+{{ BIZ.phone_intl }}">{{ BIZ.phone_display }}</a></strong></div>
+  <div class="fact"><span>Pay with</span><strong>M-Pesa, Visa, Mastercard, cash</strong></div>
+</div></section>
+{% endblock %}
+
+{% block content %}
+<section class="section bg-grill"><div class="wrap">
+  <div class="section-head"><h2>From the grill and the bar</h2><p>A few of the things people come back for. Everything is available for dine-in, pickup and delivery.</p></div>
+  <div class="dishes">
+    {% for m in items %}
+    <article class="dish {{ '' if m.orderable else 'soldout' }}">
+      <div class="ph"><img src="{{ url_for('static', filename='img/menu/' ~ m.image) }}" alt="{{ m.name }}" loading="lazy"></div>
+      <div class="body"><h3>{{ m.name }}</h3><div class="price num">{{ m.price|kes }}</div><p>{{ m.description }}</p>
+        {% if m.orderable %}<form class="addrow" method="post" action="{{ url_for('public.cart_add') }}">{{ csrf() }}<input type="hidden" name="item" value="{{ m.id }}"><input type="hidden" name="next" value="/"><input type="number" name="qty" value="1" min="1" max="20" aria-label="Quantity"><button class="btn btn-brass btn-sm">Add to order</button></form>
+        {% else %}<span class="soldtag">Sold out for now</span>{% endif %}</div>
+    </article>
+    {% endfor %}
+  </div>
+  <p style="margin-top:2rem"><a class="btn btn-line" href="{{ url_for('public.menu') }}">Full menu</a></p>
+</div></section>
+
+<section class="section deep"><div class="wrap">
+  <div class="section-head"><h2>Stay the night</h2><p>Four room types, from a garden-facing king to a two-bedroom presidential suite with butler service.</p></div>
+  <div class="rooms">
+    {% for r in rooms %}
+    <article class="room">
+      {% set ph = room_photo(r) %}{% if ph %}<div class="scene" style="background-image:url('{{ url_for('static', filename=ph) }}')" role="img" aria-label="{{ r.name }}"></div>{% else %}<div class="scene" style="background-image:url('{{ url_for('static', filename='img/backgrounds/' ~ r.backdrop) }}')"><img src="{{ url_for('static', filename='img/menu/' ~ r.amenity_image) }}" alt="Welcome amenity for the {{ r.name }}" loading="lazy"></div>{% endif %}
+      <div class="info"><h3>{{ r.name }}</h3><div class="tier">{{ r.tier }} · sleeps {{ r.capacity }}</div><p>{{ r.description }}</p>
+        <div class="price"><div><strong class="num">{{ r.rate|kes }}</strong><small>per night</small></div><a class="btn btn-brass" href="{{ url_for('public.reserve', kind='room') }}">Check dates</a></div></div>
+    </article>
+    {% endfor %}
+  </div>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="section-head"><h2>What's on this week</h2><p>Tables fill up on Fridays and Saturdays. Reserve early and your deposit comes off the bill.</p></div>
+  <ul class="week">{% for d, t, s in EVENTS %}<li><span class="d">{{ d }}</span><div><b>{{ t }}</b><span>{{ s }}</span></div></li>{% endfor %}</ul>
+</div></section>
+
+<section class="section deep"><div class="wrap two">
+  <div>
+    <h2 style="font-size:2.4rem">Coming from Mombasa, Kisumu or Eldoret?</h2>
+    <p style="max-width:48ch;color:var(--ivory-soft)">Book a table or a room without a phone call. Choose your date, pay the deposit with an M-Pesa prompt or your Visa or Mastercard, and your confirmation code arrives straight away. If plans change, cancel 48 hours or more ahead and the deposit is refunded.</p>
+    <div class="payrow" style="margin:1.4rem 0"><span>M-Pesa</span><span>Visa</span><span>Mastercard</span><span>Airtel Money</span><span>Cash on arrival</span></div>
+    <a class="btn btn-brass" href="{{ url_for('public.reserve') }}">Start a reservation</a>
+  </div>
+  <iframe class="mapframe" title="Map of {{ BIZ.area }}" src="{{ BIZ.maps_embed }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+</div></section>
+{% endblock %}

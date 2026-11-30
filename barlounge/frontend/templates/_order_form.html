@@ -1,0 +1,8 @@
+{% macro take(menu) %}
+<div class="take">
+{% set ns = namespace(cat='') %}
+{% for m in menu %}
+  {% if m.category != ns.cat %}{% set ns.cat = m.category %}<h3>{{ m.category }}</h3>{% endif %}
+  <label class="{{ 'out' if m.stock_item_id and m.qty < m.stock_per_sale }}"><span>{{ m.name }}<small>{{ m.price|kes }}{% if m.stock_item_id %} · {{ m.qty|qty }} in stock{% endif %}</small></span><input type="number" name="q_{{ m.id }}" min="0" max="30" placeholder="0" aria-label="{{ m.name }} quantity"></label>
+{% endfor %}</div>
+{% endmacro %}

@@ -1,0 +1,12 @@
+{% extends "public/base.html" %}
+{% from "_m.html" import pill %}
+{% block title %}My account{% endblock %}
+{% block hero %}<div class="page-head"><div class="wrap"><h1>Hello, {{ user.name.split()[0] }}</h1><p>Your orders and bookings in one place.</p></div></div>{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap">
+<div class="actions" style="margin-bottom:1.6rem"><a class="btn btn-brass" href="{{ url_for('public.reserve') }}">Reserve a table</a><a class="btn btn-line" href="{{ url_for('public.reserve', kind='room') }}">Book a room</a><a class="btn btn-line" href="{{ url_for('public.menu') }}">Order food and drinks</a><a class="btn btn-line" href="{{ url_for('account.password') }}">Change password</a>
+<form method="post" action="{{ url_for('auth.logout') }}">{% from "_m.html" import csrf %}{{ csrf() }}<button class="btn btn-line">Sign out</button></form></div>
+<div class="panel-card"><h2>Reservations</h2>{% if res %}<table class="lines"><tbody>{% for r in res %}<tr><td><a href="{{ url_for('public.reservation', code=r.code) }}"><b>{{ r.code }}</b></a><br><small class="muted">{{ r.room_name or ('Table ' ~ r.table_label) }}</small></td><td>{{ r.start_date }}</td><td>{{ pill(r.status) }}</td></tr>{% endfor %}</tbody></table>{% else %}<p class="muted">No reservations yet.</p>{% endif %}</div>
+<div class="panel-card"><h2>Orders</h2>{% if my_orders %}<table class="lines"><tbody>{% for o in my_orders %}<tr><td><a href="{{ url_for('public.order_track', code=o.code) }}"><b>{{ o.code }}</b></a><br><small class="muted">{{ o.otype|label }}</small></td><td class="num">{{ o.total|kes }}</td><td>{{ pill(o.status) }}</td></tr>{% endfor %}</tbody></table>{% else %}<p class="muted">No orders yet.</p>{% endif %}</div>
+</div></section>
+{% endblock %}

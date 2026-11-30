@@ -1,0 +1,19 @@
+{% extends "public/base.html" %}
+{% from "_m.html" import csrf, pill %}
+{% block title %}Booking {{ r.code }}{% endblock %}
+{% block hero %}<div class="page-head"><div class="wrap"><h1>Booking <span class="code">{{ r.code }}</span></h1><p>{{ r.status|label }}</p></div></div>{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap two">
+<div class="panel-card"><p>{{ pill(r.status) }}</p>
+  <dl class="kv"><dt>For</dt><dd>{{ what }}</dd><dt>Guest</dt><dd>{{ r.guest_name }}, party of {{ r.guests }}</dd>
+  {% if r.kind == 'room' %}<dt>Stay</dt><dd>{{ r.start_date }} to {{ r.end_date }} (check-in from 2pm)</dd><dt>Room total</dt><dd class="num">{{ r.total|kes }}</dd>
+  {% else %}<dt>When</dt><dd>{{ r.start_date }} at {{ r.start_time }}</dd>{% endif %}
+  <dt>Deposit</dt><dd class="num">{{ r.deposit_paid|kes }} paid of {{ r.deposit_due|kes }}</dd>
+  <dt>Travelling from</dt><dd>{{ r.from_county }}</dd></dl>
+  {% if r.status == 'confirmed' %}<p>Show this code at the door. Your deposit is deducted from your bill.</p>{% endif %}
+  {% if r.status == 'pending_deposit' and pay %}<a class="btn btn-brass" href="{{ url_for('payments.status', pid=pay.id) }}">Finish paying the deposit</a>{% endif %}
+  <div class="actions" style="margin-top:1rem"><a class="btn btn-wa btn-sm" href="{{ wa }}" target="_blank" rel="noopener">Message us on WhatsApp</a>
+  {% if r.status in ['confirmed','pending_deposit'] %}<form method="post" action="{{ url_for('public.reservation_cancel', code=r.code) }}">{{ csrf() }}<button class="btn btn-danger btn-sm">Cancel booking</button></form>{% endif %}</div></div>
+<div class="panel-card"><h3>Getting here</h3><p>{{ BIZ.area }}. Free parking on site.</p><a class="btn btn-line btn-sm" href="{{ BIZ.maps_dir }}" target="_blank" rel="noopener">Directions in Google Maps</a></div>
+</div></section>
+{% endblock %}

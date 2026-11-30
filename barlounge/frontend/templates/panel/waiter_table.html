@@ -1,0 +1,10 @@
+{% extends "panel/base.html" %}{% from "_m.html" import pill, csrf, field %}{% from "_order_form.html" import take %}{% block title %}Table {{ tb.label }}{% endblock %}
+{% block content %}<header><h1>Table {{ tb.label }} <small class="muted" style="font:400 1rem var(--sans)">{{ tb.zone }} · seats {{ tb.seats }}</small></h1><a class="btn btn-line btn-sm" href="{{ url_for('waiter.tables') }}">Back to floor</a></header>
+{% if o %}<section class="plate flush"><h2 style="padding:1.2rem 1.3rem 0">Order {{ o.code }} {{ pill(o.status) }}</h2><table class="tbl"><tbody>{% for i in items if i.status != 'cancelled' %}<tr><td>{{ i.qty }} × {{ i.name }}<small>{{ i.station|capitalize }}</small></td><td>{{ pill(i.status) }}</td><td class="r">{{ (i.qty * i.price)|kes }}</td></tr>{% endfor %}
+<tr><td colspan="2"><b>Total</b></td><td class="r"><b>{{ o.total|kes }}</b></td></tr><tr><td colspan="2">Paid</td><td class="r">{{ paid|kes }}</td></tr></tbody></table>
+<div class="actions" style="padding:1rem 1.3rem">{% if o.status == 'ready' %}<form method="post" action="{{ url_for('waiter.served', oid=o.id) }}">{{ csrf() }}<button class="btn btn-brass">Mark served</button></form>{% endif %}
+<form method="post" action="{{ url_for('waiter.bill', oid=o.id) }}">{{ csrf() }}<button class="btn btn-dark" {{ 'disabled' if o.bill_requested }}>{{ 'Bill requested' if o.bill_requested else 'Request the bill' }}</button></form>
+{% if o.status == 'new' and o.created_by == user.id %}<form method="post" action="{{ url_for('waiter.cancel', oid=o.id) }}">{{ csrf() }}<button class="btn btn-danger">Cancel order</button></form>{% endif %}</div></section>{% endif %}
+<form method="post">{{ csrf() }}<section class="plate"><h2>{{ 'Add to this order' if o else 'Open this table' }}</h2>
+{% if not o %}<div class="row">{{ field('guest', 'Guest name (optional)', '', 'text') }}{{ field('res', 'Reservation code (optional)', '', 'text', false, 'Applies the guest’s deposit as credit') }}</div>{% endif %}
+{{ field('notes', 'Notes for bar / kitchen', '', 'text') }}{{ take(menu) }}</section><button class="btn btn-brass">Send to bar and kitchen</button></form>{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "panel/base.html" %}{% from "_m.html" import csrf, field, select %}{% block title %}Check out{% endblock %}
+{% block content %}<header><h1>Check out {{ r.guest_name }}</h1></header>
+<form class="plate" method="post" style="max-width:520px">{{ csrf() }}<dl class="kv" style="display:grid;grid-template-columns:max-content 1fr;gap:.4rem 1.5rem"><dt>Room total</dt><dd class="num">{{ r.total|kes }}</dd><dt>Paid so far</dt><dd class="num">{{ paid|kes }}</dd><dt>Balance</dt><dd class="num"><b>{{ due|kes }}</b></dd></dl>
+{% if due %}{{ select('method', 'Payment method', pm_opts(methods), '', true) }}{{ field('reference', 'Reference / code', '', 'text', false, 'M-Pesa code, card approval or bank reference') }}{{ field('phone', 'M-Pesa number (for prompt)', r.phone, 'tel') }}{% endif %}
+<button class="btn btn-brass">{{ 'Take payment and check out' if due else 'Check out' }}</button></form>{% endblock %}

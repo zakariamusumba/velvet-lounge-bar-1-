@@ -1,0 +1,62 @@
+{% from "_m.html" import flashes %}
+<!doctype html>
+<html lang="en-KE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ BIZ.name }}{% endblock %} · {{ BIZ.area }}</title>
+  <meta name="description" content="{{ BIZ.name }}: hotel rooms, a lounge and a grill in {{ BIZ.area }}. Reserve a table from anywhere in Kenya, order for pickup or delivery, pay with M-Pesa or card.">
+  <meta name="theme-color" content="#0b1a15">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/brand/favicon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="site">
+  <div class="topbar"><div class="wrap">
+    <span><i class="dot {{ '' if open_now else 'closed' }}"></i>{{ open_text }}</span>
+    <span>{{ BIZ.area }} &nbsp;|&nbsp; <a href="tel:+{{ BIZ.phone_intl }}">{{ BIZ.phone_display }}</a></span>
+  </div></div>
+  <header class="site-header"><div class="wrap">
+    <a class="brand" href="{{ url_for('public.home') }}">
+      <img src="{{ url_for('static', filename='img/brand/logo-mark.svg') }}" alt="">
+      <span><b>Velvet</b><small>LOUNGE &amp; BAR · KAREN</small></span>
+    </a>
+    {% set p = request.path %}
+    <nav class="nav" aria-label="Main">
+      <a href="{{ url_for('public.menu') }}" {% if p.startswith('/menu') %}aria-current="page"{% endif %}>Menu</a>
+      <a href="{{ url_for('public.rooms') }}" {% if p.startswith('/rooms') %}aria-current="page"{% endif %}>Rooms</a>
+      <a href="{{ url_for('public.reserve') }}" {% if p.startswith('/reserve') %}aria-current="page"{% endif %}>Reservations</a>
+      <a href="{{ url_for('public.contact') }}" {% if p.startswith('/contact') %}aria-current="page"{% endif %}>Find us</a>
+    </nav>
+    <div class="nav-end">
+      <a class="cart-link" href="{{ url_for('public.cart') }}">Order <b>{{ cart_count }}</b></a>
+      {% if user %}
+        <a class="btn btn-line btn-sm" href="{{ ROLE_HOME(user) }}">{{ 'My account' if user.role == 'client' else 'Staff panel' }}</a>
+      {% else %}
+        <a class="btn btn-line btn-sm" href="{{ url_for('auth.login') }}">Sign in</a>
+      {% endif %}
+      <a class="btn btn-brass btn-sm" href="{{ url_for('public.reserve') }}">Reserve</a>
+    </div>
+  </div></header>
+  <main>
+    {% block hero %}{% endblock %}
+    <div class="wrap" style="padding-top:1.2rem">{{ flashes() }}</div>
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer"><div class="wrap">
+    <div class="cols">
+      <div><a class="brand" href="/"><img src="{{ url_for('static', filename='img/brand/logo-mark.svg') }}" alt=""><span><b>Velvet</b><small>LOUNGE &amp; BAR</small></span></a>
+        <p style="margin-top:1rem;max-width:26ch">Rooms, a lounge and a grill in the green of {{ BIZ.area }}.</p></div>
+      <div><h4>Visit</h4><a href="{{ url_for('public.menu') }}">Menu</a><a href="{{ url_for('public.rooms') }}">Rooms</a><a href="{{ url_for('public.reserve') }}">Reserve a table</a><a href="{{ url_for('public.reserve', kind='room') }}">Book a room</a></div>
+      <div><h4>Contact</h4><a href="tel:+{{ BIZ.phone_intl }}">{{ BIZ.phone_display }}</a><a href="https://wa.me/{{ BIZ.phone_intl }}">WhatsApp</a><a href="{{ BIZ.maps_link }}" rel="noopener" target="_blank">{{ BIZ.area }}</a>{% if BIZ.email %}<a href="mailto:{{ BIZ.email }}">{{ BIZ.email }}</a>{% endif %}</div>
+      <div><h4>Guests</h4><a href="{{ url_for('auth.login') }}">Sign in</a><a href="{{ url_for('auth.register') }}">Create account</a><a href="{{ url_for('public.contact') }}">Feedback &amp; complaints</a></div>
+    </div>
+    <div class="fine">Alcohol is sold to adults aged 18 and over. Please drink responsibly and don't drive after drinking. Menu prices are in Kenya shillings and include 16% VAT.</div>
+  </div></footer>
+  <a class="waf" href="https://wa.me/{{ BIZ.phone_intl }}?text=Hello%20Velvet%2C%20I%27d%20like%20to%20" rel="noopener" target="_blank">WhatsApp us</a>
+</body>
+</html>

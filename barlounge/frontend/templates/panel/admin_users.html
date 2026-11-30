@@ -1,0 +1,8 @@
+{% extends "panel/base.html" %}{% from "_m.html" import pill, csrf %}{% block title %}Staff{% endblock %}
+{% block content %}<header><h1>Staff and access</h1><a class="btn btn-brass" href="{{ url_for('admin.user_new') }}">Add staff member</a></header>
+<div class="chips"><a href="{{ url_for('admin.users') }}" {% if not role %}aria-current="page"{% endif %}>All</a>{% for r in roles %}<a href="{{ url_for('admin.users', role=r) }}" {% if role == r %}aria-current="page"{% endif %}>{{ ROLES[r][0] }}</a>{% endfor %}</div>
+<div class="plate flush"><table class="tbl"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Last sign-in</th><th>Status</th><th></th></tr></thead><tbody>
+{% for u in rows %}<tr><td>{{ u.name }}</td><td>{{ u.email }}{% if u.google_sub %}<small>Google linked</small>{% endif %}</td><td>{{ ROLES[u.role][0] }}</td><td>{{ u.last_login or 'Never' }}</td>
+<td>{{ pill('success') if u.active else pill('cancelled') }}</td><td class="actions"><a class="btn btn-sm btn-line" href="{{ url_for('admin.user_edit', uid=u.id) }}">Edit</a>
+<form method="post" action="{{ url_for('admin.user_reset', uid=u.id) }}">{{ csrf() }}<button class="btn btn-sm btn-line">Reset password</button></form>
+{% if u.locked_until %}<form method="post" action="{{ url_for('admin.user_unlock', uid=u.id) }}">{{ csrf() }}<button class="btn btn-sm btn-line">Unlock</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

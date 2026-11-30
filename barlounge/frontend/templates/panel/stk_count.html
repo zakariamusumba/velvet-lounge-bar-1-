@@ -1,0 +1,6 @@
+{% extends "panel/base.html" %}{% from "_m.html" import csrf, field %}{% block title %}Closing count{% endblock %}
+{% block content %}<header><h1>Closing count</h1><span class="date">End of day or end of shift</span></header>
+<p class="muted">Count what is physically on the shelf and type it in. Leave a row empty to skip it. Differences are recorded as variances and the system is aligned to your count.</p>
+<form method="post">{{ csrf() }}<div class="plate flush"><table class="tbl"><thead><tr><th>Item</th><th class="r">System says</th><th>You counted</th></tr></thead><tbody>
+{% for i in items %}<tr><td>{{ i.name }}<small>{{ i.category }}</small></td><td class="r">{{ i.qty|qty }} {{ i.unit }}</td><td><input type="number" step="any" min="0" name="c_{{ i.id }}" style="width:8rem" aria-label="Counted {{ i.name }}"></td></tr>{% endfor %}</tbody></table></div>
+<div class="plate">{{ field('note', 'Note', '', 'text') }}<button class="btn btn-brass">Close the day's stock</button></div></form>{% endblock %}

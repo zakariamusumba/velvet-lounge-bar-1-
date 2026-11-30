@@ -1,0 +1,8 @@
+{% extends "panel/base.html" %}{% from "_m.html" import csrf, field, select %}{% block title %}Issue stock{% endblock %}
+{% block content %}<header><h1>Issue or write off stock</h1></header>
+<form class="plate" method="post" style="max-width:720px">{{ csrf() }}<div class="row">
+{{ select('item', 'Item', opts(items, 'id', '{name} ({qty:g} {unit} on hand)'), '', true) }}
+{{ select('kind', 'Reason', [('issue','Issued to bar or kitchen'),('waste','Wastage / spoilage'),('breakage','Breakage')], 'issue', true) }}
+{{ field('qty', 'Quantity', '', 'number', true, '', 'step="any" min="0.01"') }}</div>{{ field('note', 'Note', '', 'text', true, 'Who received it, or what happened') }}
+<button class="btn btn-brass">Record</button></form>
+<section class="plate flush"><h2 style="padding:1.2rem 1.3rem 0">Recent</h2><table class="tbl"><tbody>{% for m in recent %}<tr><td>{{ m.name }}<small>{{ m.created_at }} UTC · {{ m.kind }} · {{ m.note }}</small></td><td class="r">{{ m.qty|qty }} {{ m.unit }}</td></tr>{% endfor %}</tbody></table></section>{% endblock %}

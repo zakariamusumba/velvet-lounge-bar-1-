@@ -1,0 +1,19 @@
+{% extends "public/base.html" %}
+{% from "_m.html" import csrf, field %}
+{% block title %}Find us{% endblock %}
+{% block hero %}<div class="page-head"><div class="wrap"><h1>Find us in Karen</h1><p>Free parking on site. Call or WhatsApp {{ BIZ.phone_display }} for anything urgent.</p></div></div>{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap">
+<iframe class="mapframe" title="Map of {{ BIZ.area }}" src="{{ BIZ.maps_embed }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+<p style="margin-top:.8rem"><a class="btn btn-line btn-sm" href="{{ BIZ.maps_dir }}" target="_blank" rel="noopener">Get directions</a></p>
+<div class="two" style="margin-top:3rem">
+<div class="panel-card"><h3>Opening hours</h3><table class="hours">{% for d, h in HOURS_LIST %}<tr><td>{{ d }}</td><td>{{ h }}</td></tr>{% endfor %}</table>
+  <p class="muted" style="font-size:.85rem;margin-top:.8rem">Times after midnight run into the next morning.</p></div>
+<form class="panel-card" method="post">{{ csrf() }}<h3>Feedback or a complaint</h3>
+  {{ field('name', 'Your name', user.name if user else '', 'text', true) }}
+  {{ field('contact', 'Phone or email', user.email if user else '', 'text', true) }}
+  {{ field('subject', 'Subject', '', 'text') }}
+  <div class="field"><label for="message">Message</label><textarea id="message" name="message" required maxlength="1000"></textarea></div>
+  <button class="btn btn-brass">Send to the manager</button></form>
+</div></div></section>
+{% endblock %}

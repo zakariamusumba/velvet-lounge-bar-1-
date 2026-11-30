@@ -1,0 +1,5 @@
+{% extends "panel/base.html" %}{% from "_m.html" import pill, csrf %}{% block title %}Feedback{% endblock %}
+{% block content %}<header><h1>Guest feedback</h1></header>
+{% for c in rows %}<section class="plate"><p>{{ pill(c.status) }} <b>{{ c.subject }}</b> · {{ c.name }} · {{ c.contact }} <span class="muted">· {{ c.created_at }} UTC</span></p><p>{{ c.message }}</p>
+{% if c.response %}<p class="muted"><b>Response:</b> {{ c.response }}</p>{% else %}<form method="post">{{ csrf() }}<input type="hidden" name="id" value="{{ c.id }}"><div class="field"><label for="r{{ c.id }}">Your response</label><textarea id="r{{ c.id }}" name="response" required></textarea></div><button class="btn btn-dark btn-sm">Save response and close</button></form>{% endif %}</section>
+{% else %}<div class="plate empty">No feedback yet.</div>{% endfor %}{% endblock %}

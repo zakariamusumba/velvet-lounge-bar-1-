@@ -1,0 +1,8 @@
+{% extends "panel/base.html" %}{% from "_m.html" import csrf, field %}{% block title %}Settings{% endblock %}
+{% block content %}<header><h1>Business settings</h1></header>
+<form class="plate" method="post" style="max-width:720px">{{ csrf() }}
+<h2>Deposits</h2><div class="row">{{ field('room_deposit_pct', 'Room deposit (% of stay)', s.room_deposit_pct, 'number', true, '', 'min="0" max="100"') }}{{ field('order_deposit_pct', 'Online order deposit when paying later (%)', s.order_deposit_pct, 'number', true, '', 'min="0" max="100"') }}</div>
+<label class="check" style="margin-bottom:1.4rem"><input type="checkbox" name="online_orders_open" {{ 'checked' if s.online_orders_open == '1' }}> Accept online orders</label>
+<h2>Delivery fees (KES)</h2><div class="row">{% for a, fee in areas.items() %}{{ field('area_' ~ a, a, fee, 'number') }}{% endfor %}</div>
+<div class="row">{{ field('new_area', 'Add an area', '', 'text') }}{{ field('new_fee', 'Fee', '', 'number') }}</div>
+<button class="btn btn-brass">Save settings</button></form>{% endblock %}

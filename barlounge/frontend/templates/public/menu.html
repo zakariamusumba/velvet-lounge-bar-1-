@@ -1,0 +1,26 @@
+{% extends "public/base.html" %}
+{% from "_m.html" import csrf %}
+{% block title %}Menu{% endblock %}
+{% block hero %}<div class="page-head"><div class="wrap"><h1>The menu</h1><p>Order for the table, collect at the bar, or have it brought to you anywhere around Nairobi.</p></div></div>
+<div class="wrap"><nav class="catnav" aria-label="Menu sections"><a href="{{ url_for('public.menu') }}" {% if not active %}aria-current="page"{% endif %}>Everything</a>
+{% for c in cats %}<a href="{{ url_for('public.menu', c=c) }}" {% if active == c %}aria-current="page"{% endif %}>{{ c }}</a>{% endfor %}</nav></div>{% endblock %}
+{% block content %}
+<div class="wrap">
+  {% for cat, rows in grouped.items() %}
+  <section class="menu-cat"><h2>{{ cat }}</h2>
+    <div class="menu-list">
+      {% for m in rows %}
+      <article class="mi">
+        <div class="ph"><img src="{{ url_for('static', filename='img/menu/' ~ m.image) }}" alt="{{ m.name }}" loading="lazy"></div>
+        <div><div class="t"><h3>{{ m.name }}</h3><i></i><b>{{ m.price|money }}</b></div>
+          <p>{{ m.description }}</p>
+          {% if m.orderable %}<form class="addrow" method="post" action="{{ url_for('public.cart_add') }}">{{ csrf() }}<input type="hidden" name="item" value="{{ m.id }}"><input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}"><input type="number" name="qty" value="1" min="1" max="20" aria-label="Quantity for {{ m.name }}"><button class="btn btn-brass btn-sm">Add</button></form>
+          {% else %}<span class="soldtag">Sold out for now</span>{% endif %}</div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+  <p class="menu-note">Prices are in KES, VAT included. Spirits by the tot are 30ml. Alcohol is for guests aged 18 and over; we may ask for ID.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+<!doctype html><html lang="en-KE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Receipt {{ o.code }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/panel.css') }}"></head>
+<body class="receipt-page">
+<div class="receipt-tools"><a class="btn btn-dark btn-sm" href="{{ back }}">Back</a> <span class="muted">Use your browser's Print (Ctrl+P) to print or save as PDF.</span></div>
+<div class="receipt">
+  <h1>{{ BIZ.name }}</h1><p class="c">{{ BIZ.area }}<br>Tel {{ BIZ.phone_display }}</p><hr>
+  <div>Receipt: {{ o.code }}<br>Date: {{ o.created_at }} UTC<br>Type: {{ o.otype|label }}{% if o.tl %} · Table {{ o.tl }}{% endif %}</div><hr>
+  <table>{% for i in items %}<tr><td>{{ i.qty }} x {{ i.name }}</td><td class="r">{{ (i.qty * i.price)|money }}</td></tr>{% endfor %}
+  {% if o.delivery_fee %}<tr><td>Delivery</td><td class="r">{{ o.delivery_fee|money }}</td></tr>{% endif %}</table><hr>
+  <table><tr><td><b>TOTAL (KES)</b></td><td class="r"><b>{{ o.total|money }}</b></td></tr>
+  <tr><td>incl. VAT 16%</td><td class="r">{{ (o.total / 1.16 * 0.16)|round|int|money }}</td></tr></table><hr>
+  <table>{% for p in pays %}<tr><td>{{ PAYMENT_METHODS[p.method] }}{% if p.reference %}<br><small>{{ p.reference }}</small>{% endif %}</td><td class="r">{{ p.amount|money }}</td></tr>{% endfor %}</table>
+  <hr><p class="c">Thank you for visiting.<br>This is a payment receipt, not a KRA eTIMS tax invoice.{% if o.etims_ref %}<br>eTIMS: {{ o.etims_ref }}{% endif %}</p></div>
+</body></html>

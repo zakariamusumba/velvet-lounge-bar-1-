@@ -1,0 +1,13 @@
+{% extends "panel/base.html" %}{% from "_m.html" import csrf, field, select %}{% block title %}Book for a guest{% endblock %}
+{% block content %}<header><h1>Book for a guest</h1></header>
+<div class="chips"><a href="{{ url_for('reception.book') }}" {% if kind == 'table' %}aria-current="page"{% endif %}>Table</a><a href="{{ url_for('reception.book', kind='room') }}" {% if kind == 'room' %}aria-current="page"{% endif %}>Room</a></div>
+<form class="filters" method="get"><input type="hidden" name="kind" value="{{ kind }}">
+{% if kind == 'table' %}{{ field('date', 'Date', day, 'date', true) }}<div class="field"><label for="time">Time</label><select id="time" name="time">{% for s in slots %}<option {{ 'selected' if s == time }}>{{ s }}</option>{% endfor %}</select></div>{% else %}{{ field('start', 'Check-in', start, 'date', true) }}{{ field('end', 'Check-out', end, 'date', true) }}{% endif %}
+{{ field('guests', 'Guests', guests, 'number', true) }}<button class="btn btn-dark">Search</button></form>
+{% if results is not none %}<form class="plate" method="post">{{ csrf() }}<input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="guests" value="{{ guests }}"><input type="hidden" name="date" value="{{ day }}"><input type="hidden" name="time" value="{{ time }}"><input type="hidden" name="start" value="{{ start }}"><input type="hidden" name="end" value="{{ end }}">
+{% if not results %}<p class="empty">Nothing free.</p>{% else %}
+<div class="field"><label for="choice">{{ 'Table' if kind == 'table' else 'Room' }}</label><select id="choice" name="choice" required>{% for r in results %}<option value="{{ r.id }}">{% if kind == 'table' %}{{ r.label }} · {{ r.zone }} · seats {{ r.seats }} · deposit {{ r.deposit|kes }}{% else %}{{ r.name }} · {{ r.rate|kes }} per night{% endif %}</option>{% endfor %}</select></div>
+<div class="row">{{ field('name', 'Guest name', '', 'text', true) }}{{ field('phone', 'Phone', '', 'tel', true) }}{{ field('email', 'Email (optional)', '', 'email') }}<div class="field"><label for="county">From</label><select id="county" name="county">{% for c in counties %}<option {{ 'selected' if c == 'Nairobi' }}>{{ c }}</option>{% endfor %}</select></div></div>
+{{ field('notes', 'Notes', '', 'text') }}
+<fieldset><legend>Deposit</legend><div class="row">{{ select('method', 'Received by', pm_opts(methods), 'mpesa_stk') }}{{ field('reference', 'Reference / code', '', 'text', false, 'Leave empty for M-Pesa prompt or cash') }}</div></fieldset>
+<button class="btn btn-brass">Create booking</button>{% endif %}</form>{% endif %}{% endblock %}

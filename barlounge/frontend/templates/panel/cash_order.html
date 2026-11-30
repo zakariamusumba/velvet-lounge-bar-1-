@@ -1,0 +1,13 @@
+{% extends "panel/base.html" %}{% from "_m.html" import pill, csrf, field, select %}{% block head %}{% if pays|selectattr('status','equalto','pending')|list %}<meta http-equiv="refresh" content="6">{% endif %}{% endblock %}{% block title %}{{ o.code }}{% endblock %}
+{% block content %}<header><h1>{{ o.code }} {{ pill(o.status) }}</h1><a class="btn btn-line btn-sm" href="{{ url_for('cashier.receipt', oid=o.id) }}">Receipt</a></header>
+<div class="grid2"><section class="plate flush"><table class="tbl"><tbody>{% for i in items %}<tr><td>{{ i.qty }} × {{ i.name }}</td><td class="r">{{ (i.qty * i.price)|kes }}</td></tr>{% endfor %}{% if o.delivery_fee %}<tr><td>Delivery ({{ o.area }})</td><td class="r">{{ o.delivery_fee|kes }}</td></tr>{% endif %}
+<tr><td><b>Total</b></td><td class="r"><b>{{ o.total|kes }}</b></td></tr><tr><td>Paid</td><td class="r">{{ paid|kes }}</td></tr><tr><td><b>Balance</b></td><td class="r bigtotal">{{ (o.total - paid)|kes }}</td></tr></tbody></table></section>
+<div>{% if o.total > paid %}<form class="plate" method="post">{{ csrf() }}<h2>Take payment</h2>
+{{ select('method', 'Method', pm_opts(methods), 'cash', true) }}
+{{ field('amount', 'Amount (KES)', o.total - paid, 'number', true, 'Part payments are fine for split bills', 'min="1" max="' ~ (o.total - paid) ~ '"') }}
+{{ field('reference', 'Reference', '', 'text', false, 'M-Pesa code, bank or Airtel reference. Not needed for cash or the M-Pesa prompt.') }}
+{{ field('phone', 'M-Pesa number (for the prompt)', o.phone or '', 'tel') }}
+<button class="btn btn-brass">Record payment</button></form>
+{% if credit %}<form class="plate" method="post">{{ csrf() }}<h2>Deposit credit</h2><p>This table has <b>{{ credit|kes }}</b> of reservation deposit left to use.</p><input type="hidden" name="apply_credit" value="1"><button class="btn btn-dark">Apply deposit to the bill</button></form>{% endif %}
+{% else %}<div class="plate"><p><b>Fully paid.</b> Thank you.</p></div>{% endif %}
+<section class="plate flush"><h2 style="padding:1.2rem 1.3rem 0">Payments</h2><table class="tbl"><tbody>{% for p in pays %}<tr><td>{{ PAYMENT_METHODS[p.method] }}<small>{{ p.reference }}{% if p.who %} · {{ p.who }}{% endif %}</small></td><td class="r">{{ p.amount|kes }}</td><td>{{ pill(p.status) }}</td></tr>{% else %}<tr><td class="empty">None yet.</td></tr>{% endfor %}</tbody></table></section></div></div>{% endblock %}

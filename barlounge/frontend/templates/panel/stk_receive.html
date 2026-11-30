@@ -1,0 +1,8 @@
+{% extends "panel/base.html" %}{% from "_m.html" import csrf, field, select %}{% block title %}Receive stock{% endblock %}
+{% block content %}<header><h1>Receive stock</h1></header>
+<form class="plate" method="post" style="max-width:720px">{{ csrf() }}<div class="row">
+{{ select('item', 'Item', opts(items, 'id', '{name} ({unit})'), '', true) }}{{ select('supplier', 'Supplier', opts(suppliers, 'id', '{name}', ('', 'None'))) }}
+{{ field('qty', 'Quantity received', '', 'number', true, '', 'step="any" min="0.01"') }}{{ field('cost', 'Cost per unit (KES)', '', 'number', false, '', 'step="any" min="0"') }}
+{{ field('expiry', 'Expiry date', '', 'date', false, 'Leave empty for items that do not expire') }}{{ field('ref', 'Delivery note / invoice no.', '', 'text') }}</div>
+{{ field('note', 'Note', '', 'text') }}<button class="btn btn-brass">Add to stock</button></form>
+<section class="plate flush"><h2 style="padding:1.2rem 1.3rem 0">Recently received</h2><table class="tbl"><tbody>{% for m in recent %}<tr><td>{{ m.name }}<small>{{ m.created_at }} UTC · {{ m.ref }}</small></td><td class="r">+{{ m.qty|qty }} {{ m.unit }}</td></tr>{% endfor %}</tbody></table></section>{% endblock %}

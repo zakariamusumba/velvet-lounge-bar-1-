@@ -1,0 +1,28 @@
+{% extends "public/base.html" %}
+{% from "_m.html" import csrf, field %}
+{% block title %}Checkout{% endblock %}
+{% block hero %}<div class="page-head"><div class="wrap"><h1>Checkout</h1><p>Signed in as {{ user.name }}.</p></div></div>{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap two">
+<form class="panel-card" method="post" action="{{ url_for('public.checkout_post') }}">{{ csrf() }}
+  {% if not open_orders %}<div class="flash error">Online orders are paused right now. Please call or WhatsApp us.</div>{% endif %}
+  <fieldset><legend>Get it</legend><div class="pay-opts">
+    <label><input type="radio" name="otype" value="pickup" checked><span><b>Pickup at the bar</b><small>Ready in about 20 minutes. Free.</small></span></label>
+    <label><input type="radio" name="otype" value="delivery"><span><b>Delivery</b><small>Choose your area below. Fee applies.</small></span></label></div>
+    <div class="row" style="margin-top:1rem"><div class="field"><label for="area">Delivery area</label><select id="area" name="area"><option value="">Pickup (no delivery)</option>{% for a, fee in areas.items() %}<option value="{{ a }}">{{ a }} (+{{ fee|kes }})</option>{% endfor %}</select></div>
+    <div class="field"><label for="address">Address or landmark</label><input id="address" name="address" type="text" maxlength="240" placeholder="Estate, house number, nearest landmark"></div></div></fieldset>
+  <fieldset><legend>Your details</legend><div class="row">
+    {{ field('phone', 'Phone number', '', 'tel', true, 'Used for M-Pesa and the rider, e.g. 0712 345 678') }}
+    {{ field('notes', 'Notes for the kitchen', '', 'text', false, 'Allergies, no ice, extra spicy') }}</div></fieldset>
+  <fieldset><legend>Pay</legend><div class="pay-opts">
+    <label><input type="radio" name="pay" value="mpesa" checked><span><b>M-Pesa, pay in full</b><small>We send a prompt to your phone. Enter your PIN to confirm.</small></span></label>
+    <label><input type="radio" name="pay" value="card"><span><b>Visa or Mastercard</b><small>Secure checkout page. We never see your card number.</small></span></label>
+    <label><input type="radio" name="pay" value="later"><span><b>Pay the rest on pickup or delivery</b><small>Pay a {{ pct }}% deposit by M-Pesa now. Balance in cash, M-Pesa or card when it arrives.</small></span></label></div></fieldset>
+  <button class="btn btn-brass btn-block" {{ 'disabled' if not open_orders }}>Place order</button>
+</form>
+<div class="panel-card"><h3>Your order</h3>
+  <table class="lines"><tbody>{% for l in lines %}<tr><td>{{ l.qty }} × {{ l.item.name }}</td><td class="right num">{{ l.sum|kes }}</td></tr>{% endfor %}
+  <tr class="total-row"><td>Subtotal</td><td class="right num">{{ total|kes }}</td></tr></tbody></table>
+  <p class="muted" style="font-size:.85rem">VAT included. Delivery fee is shown on your confirmation.</p></div>
+</div></section>
+{% endblock %}
